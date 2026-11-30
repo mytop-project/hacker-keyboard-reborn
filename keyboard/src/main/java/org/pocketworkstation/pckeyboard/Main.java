@@ -26,8 +26,10 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.provider.Settings;
+import android.text.Editable;
 import android.text.Html;
 import android.text.Spanned;
+import android.text.TextWatcher;
 import android.text.method.LinkMovementMethod;
 import android.view.View;
 import android.view.inputmethod.InputMethodManager;
@@ -94,7 +96,6 @@ public class Main extends Activity {
         if (!android.text.TextUtils.equals(status.getText(), message)) status.setText(message);
         findViewById(R.id.main_setup_btn_set_ime).setEnabled(enabled);
         findViewById(R.id.main_setup_edit_test).setEnabled(selected);
-        findViewById(R.id.main_setup_btn_clear_test).setEnabled(selected);
     }
 
     @Override
@@ -141,7 +142,21 @@ public class Main extends Activity {
         });
         
         TextView testField = findViewById(R.id.main_setup_edit_test);
-        findViewById(R.id.main_setup_btn_clear_test).setOnClickListener(v -> testField.setText(""));
+        View clearTest = findViewById(R.id.main_setup_btn_clear_test);
+        clearTest.setEnabled(testField.length() > 0);
+        clearTest.setOnClickListener(v -> testField.setText(""));
+        testField.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence text, int start, int count, int after) {}
+
+            @Override
+            public void onTextChanged(CharSequence text, int start, int before, int count) {
+                clearTest.setEnabled(text.length() > 0);
+            }
+
+            @Override
+            public void afterTextChanged(Editable text) {}
+        });
 
         final Activity that = this;
 
