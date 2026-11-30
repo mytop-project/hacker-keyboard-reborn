@@ -682,6 +682,7 @@
     <string name="main_setup_configure_imes">Enable keyboard</string>
     <string name="main_setup_status_enable">Enable this keyboard in Android settings to get started.</string>
     <string name="main_setup_status_choose">The keyboard is enabled. Choose it as your current keyboard.</string>
+    <string name="main_setup_picker_unavailable">Android couldn’t open the keyboard picker. Use Android keyboard settings to select this keyboard.</string>
     <string name="main_setup_status_ready">The keyboard is ready. Try typing below.</string>
     <string name="main_setup_settings_unavailable">Android couldn’t open the keyboard settings. Open Settings and search for keyboard to enable it.</string>
     <string name="main_setup_clear_test">Clear test text</string>

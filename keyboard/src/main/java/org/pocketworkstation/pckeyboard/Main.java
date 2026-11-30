@@ -38,6 +38,7 @@ import android.widget.TextView.BufferType;
 
 public class Main extends Activity {
     private boolean inputSettingsUnavailable;
+    private boolean inputPickerUnavailable;
     private final ContentObserver inputMethodObserver = new ContentObserver(new Handler(Looper.getMainLooper())) {
         @Override
         public void onChange(boolean selfChange) {
@@ -84,7 +85,9 @@ public class Main extends Activity {
                 && keyboard.equals(ComponentName.unflattenFromString(currentId));
         TextView status = findViewById(R.id.main_setup_status);
         if (enabled) inputSettingsUnavailable = false;
+        if (selected || !enabled) inputPickerUnavailable = false;
         CharSequence message = getText(selected ? R.string.main_setup_status_ready
+                : inputPickerUnavailable ? R.string.main_setup_picker_unavailable
                 : enabled ? R.string.main_setup_status_choose
                 : inputSettingsUnavailable ? R.string.main_setup_settings_unavailable
                 : R.string.main_setup_status_enable);
@@ -123,7 +126,17 @@ public class Main extends Activity {
         setup2.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 InputMethodManager mgr = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
-                if (mgr != null) mgr.showInputMethodPicker();
+                try {
+                    if (mgr != null) {
+                        mgr.showInputMethodPicker();
+                        inputPickerUnavailable = false;
+                    } else {
+                        inputPickerUnavailable = true;
+                    }
+                } catch (SecurityException error) {
+                    inputPickerUnavailable = true;
+                }
+                refreshSetupStatus();
             }
         });
         
