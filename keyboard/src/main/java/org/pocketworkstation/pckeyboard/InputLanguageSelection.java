@@ -27,7 +27,7 @@ import java.util.Set;
 import android.content.SharedPreferences;
 import android.content.SharedPreferences.Editor;
 import android.content.res.Configuration;
-import android.content.res.Resources;
+import android.content.Context;
 import android.os.Bundle;
 import android.preference.CheckBoxPreference;
 import android.preference.Preference;
@@ -221,33 +221,23 @@ public class InputLanguageSelection extends PreferenceActivity {
     }
 
     private boolean hasDictionary(Locale locale) {
-        Resources res = getResources();
-        Configuration conf = res.getConfiguration();
-        Locale saveLocale = conf.locale;
-        boolean haveDictionary = false;
-        conf.locale = locale;
-        res.updateConfiguration(conf, res.getDisplayMetrics());
-
-        int[] dictionaries = LatinIME.getDictionary(res);
-        BinaryDictionary bd = new BinaryDictionary(this, dictionaries, Suggest.DIC_MAIN);
+        Configuration conf = new Configuration(getResources().getConfiguration());
+        conf.setLocale(locale);
+        Context localized = createConfigurationContext(conf);
+        int[] dictionaries = LatinIME.getDictionary(localized.getResources());
+        BinaryDictionary bd = new BinaryDictionary(localized, dictionaries, Suggest.DIC_MAIN);
 
         // Is the dictionary larger than a placeholder? Arbitrarily chose a lower limit of
         // 4000-5000 words, whereas the LARGE_DICTIONARY is about 20000+ words.
-        if (bd.getSize() > Suggest.LARGE_DICTIONARY_THRESHOLD / 4) {
-            haveDictionary = true;
-        } else {
-            BinaryDictionary plug = PluginManager.getDictionary(getApplicationContext(), locale.getLanguage());
-            if (plug != null) {
-                bd.close();
-                bd = plug;
-                haveDictionary = true;
-            }
+        try {
+            if (bd.getSize() > Suggest.LARGE_DICTIONARY_THRESHOLD / 4) return true;
+        } finally {
+            bd.close();
         }
-
-        bd.close();
-        conf.locale = saveLocale;
-        res.updateConfiguration(conf, res.getDisplayMetrics());
-        return haveDictionary;
+        BinaryDictionary plug = PluginManager.getDictionary(getApplicationContext(), locale.getLanguage());
+        if (plug == null) return false;
+        plug.close();
+        return true;
     }
 
     private String get5Code(Locale locale) {
