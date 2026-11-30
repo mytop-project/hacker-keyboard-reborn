@@ -680,6 +680,8 @@
     <string name="english_ime_debug_settings" translatable="false">Debug settings</string>
     <string name="prefs_debug_mode" translatable="false">Debug Mode</string>
     <string name="main_setup_configure_imes">Enable keyboard</string>
+    <string name="main_setup_heading">Keyboard setup</string>
+    <string name="main_version_label">Version %1$s</string>
     <string name="main_setup_status_enable">Enable this keyboard in Android settings to get started.</string>
     <string name="main_setup_status_choose">The keyboard is enabled. Tap Set input method and select Hacker Keyboard. If the picker does not open, use Android’s keyboard switcher while typing in another app.</string>
     <string name="main_setup_picker_unavailable">Android couldn’t open the keyboard picker. Use Android’s keyboard switcher while typing in another app, then return here to try it.</string>
@@ -693,8 +695,6 @@
     <string name="main_setup_test">Type here to try the keyboard</string>
     <string name="main_body"><Data>
       <![CDATA["
-        <h2>Set up Hacker Keyboard Reborn</h2>
-        
         <p>Android asks you to enable and select the keyboard before it can be used.</p>
         
         <h3>Add the keyboard to the system's input method list:</h3>
