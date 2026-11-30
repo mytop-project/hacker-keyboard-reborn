@@ -17,6 +17,7 @@
 package org.pocketworkstation.pckeyboard;
 
 import android.app.Activity;
+import android.content.ActivityNotFoundException;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
@@ -81,7 +82,12 @@ public class Main extends Activity {
         final Button setup1 = (Button) findViewById(R.id.main_setup_btn_configure_imes);
         setup1.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
-                startActivityForResult(new Intent(android.provider.Settings.ACTION_INPUT_METHOD_SETTINGS), 0);
+                try {
+                    startActivity(new Intent(Settings.ACTION_INPUT_METHOD_SETTINGS));
+                } catch (ActivityNotFoundException | SecurityException error) {
+                    TextView status = findViewById(R.id.main_setup_status);
+                    status.setText(R.string.main_setup_settings_unavailable);
+                }
             }
         });
 
@@ -89,7 +95,7 @@ public class Main extends Activity {
         setup2.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 InputMethodManager mgr = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
-                mgr.showInputMethodPicker();
+                if (mgr != null) mgr.showInputMethodPicker();
             }
         });
         
