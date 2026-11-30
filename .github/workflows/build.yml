@@ -6,10 +6,7 @@ name: Build
 
 on:
   push:
-    # main, and lane branches before they land (a workflow on a branch cannot be
-    # started by hand until it is on main).
-    branches: [main, "ci/**"]
-  pull_request:
+    branches: [unstable, testing, stable]
   workflow_dispatch:
 
 permissions:
@@ -17,6 +14,7 @@ permissions:
 
 jobs:
   build:
+    if: github.ref_name != 'develop'
     runs-on: ubuntu-24.04
     env:
       # The same NDK pin as the keyboard module's ndkVersion.
