@@ -96,6 +96,9 @@ public class Main extends Activity {
         if (!android.text.TextUtils.equals(status.getText(), message)) status.setText(message);
         View picker = findViewById(R.id.main_setup_btn_set_ime);
         View testField = findViewById(R.id.main_setup_edit_test);
+        if (!enabled && !picker.isInTouchMode() && picker.hasFocus()) {
+            findViewById(R.id.main_setup_btn_configure_imes).requestFocus();
+        }
         picker.setEnabled(enabled);
         if (!selected && !testField.isInTouchMode() && testField.hasFocus()) {
             (enabled ? picker : findViewById(R.id.main_setup_btn_configure_imes)).requestFocus();
