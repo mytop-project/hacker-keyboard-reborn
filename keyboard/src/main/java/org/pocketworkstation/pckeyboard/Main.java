@@ -86,6 +86,7 @@ public class Main extends Activity {
                 : enabled ? R.string.main_setup_status_choose : R.string.main_setup_status_enable);
         if (!android.text.TextUtils.equals(status.getText(), message)) status.setText(message);
         findViewById(R.id.main_setup_btn_set_ime).setEnabled(enabled);
+        findViewById(R.id.main_setup_edit_test).setEnabled(selected);
     }
 
     @Override
