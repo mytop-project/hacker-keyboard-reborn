@@ -30,6 +30,7 @@ import android.content.res.Configuration;
 import android.content.res.Resources;
 import android.os.Bundle;
 import android.preference.CheckBoxPreference;
+import android.preference.Preference;
 import android.preference.PreferenceActivity;
 import android.preference.PreferenceGroup;
 import android.preference.PreferenceManager;
@@ -178,7 +179,7 @@ public class InputLanguageSelection extends PreferenceActivity {
         }
         Set<String> languageSelections = new HashSet<String>();
         for (int i = 0; i < languageList.length; ++i) {
-            String spec = languageList[i];
+            String spec = languageList[i].trim();
             if (availableLanguages.contains(spec)) {
                 languageSelections.add(spec);
             } else if (spec.length() > 2) {
@@ -194,6 +195,8 @@ public class InputLanguageSelection extends PreferenceActivity {
             pref.setTitle(mAvailableLanguages.get(i).label +
             		" [" + locale.toString() + "]");
             String fivecode = get5Code(locale);
+            pref.setKey(fivecode);
+            pref.setPersistent(false);
             String language = locale.getLanguage();
             boolean checked = languageSelections.contains(fivecode);
             pref.setChecked(checked);
@@ -262,20 +265,19 @@ public class InputLanguageSelection extends PreferenceActivity {
     protected void onPause() {
         super.onPause();
         // Save the selected languages
-        String checkedLanguages = "";
+        StringBuilder checkedLanguages = new StringBuilder();
         PreferenceGroup parent = getPreferenceScreen();
         int count = parent.getPreferenceCount();
         for (int i = 0; i < count; i++) {
-            CheckBoxPreference pref = (CheckBoxPreference) parent.getPreference(i);
-            if (pref.isChecked()) {
-                Locale locale = mAvailableLanguages.get(i).locale;
-                checkedLanguages += get5Code(locale) + ",";
+            Preference row = parent.getPreference(i);
+            if (row instanceof CheckBoxPreference && ((CheckBoxPreference) row).isChecked()) {
+                checkedLanguages.append(row.getKey()).append(',');
             }
         }
-        if (checkedLanguages.length() < 1) checkedLanguages = null; // Save null
         SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(this);
         Editor editor = sp.edit();
-        editor.putString(LatinIME.PREF_SELECTED_LANGUAGES, checkedLanguages);
+        editor.putString(LatinIME.PREF_SELECTED_LANGUAGES,
+                checkedLanguages.length() == 0 ? null : checkedLanguages.toString());
         SharedPreferencesCompat.apply(editor);
     }
 
