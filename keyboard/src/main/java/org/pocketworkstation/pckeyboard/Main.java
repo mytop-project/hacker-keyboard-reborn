@@ -91,6 +91,7 @@ public class Main extends Activity {
         if (!android.text.TextUtils.equals(status.getText(), message)) status.setText(message);
         findViewById(R.id.main_setup_btn_set_ime).setEnabled(enabled);
         findViewById(R.id.main_setup_edit_test).setEnabled(selected);
+        findViewById(R.id.main_setup_btn_clear_test).setEnabled(selected);
     }
 
     @Override
@@ -126,6 +127,9 @@ public class Main extends Activity {
             }
         });
         
+        TextView testField = findViewById(R.id.main_setup_edit_test);
+        findViewById(R.id.main_setup_btn_clear_test).setOnClickListener(v -> testField.setText(""));
+
         final Activity that = this;
 
         final Button setup4 = (Button) findViewById(R.id.main_setup_btn_input_lang);
