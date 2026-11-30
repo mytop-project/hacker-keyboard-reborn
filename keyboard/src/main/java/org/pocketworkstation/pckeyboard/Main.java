@@ -37,6 +37,7 @@ import android.widget.TextView;
 import android.widget.TextView.BufferType;
 
 public class Main extends Activity {
+    private boolean inputSettingsUnavailable;
     private final ContentObserver inputMethodObserver = new ContentObserver(new Handler(Looper.getMainLooper())) {
         @Override
         public void onChange(boolean selfChange) {
@@ -82,8 +83,11 @@ public class Main extends Activity {
         boolean selected = enabled && currentId != null
                 && keyboard.equals(ComponentName.unflattenFromString(currentId));
         TextView status = findViewById(R.id.main_setup_status);
+        if (enabled) inputSettingsUnavailable = false;
         CharSequence message = getText(selected ? R.string.main_setup_status_ready
-                : enabled ? R.string.main_setup_status_choose : R.string.main_setup_status_enable);
+                : enabled ? R.string.main_setup_status_choose
+                : inputSettingsUnavailable ? R.string.main_setup_settings_unavailable
+                : R.string.main_setup_status_enable);
         if (!android.text.TextUtils.equals(status.getText(), message)) status.setText(message);
         findViewById(R.id.main_setup_btn_set_ime).setEnabled(enabled);
         findViewById(R.id.main_setup_edit_test).setEnabled(selected);
@@ -106,9 +110,10 @@ public class Main extends Activity {
             public void onClick(View v) {
                 try {
                     startActivity(new Intent(Settings.ACTION_INPUT_METHOD_SETTINGS));
+                    inputSettingsUnavailable = false;
                 } catch (ActivityNotFoundException | SecurityException error) {
-                    TextView status = findViewById(R.id.main_setup_status);
-                    status.setText(R.string.main_setup_settings_unavailable);
+                    inputSettingsUnavailable = true;
+                    refreshSetupStatus();
                 }
             }
         });
