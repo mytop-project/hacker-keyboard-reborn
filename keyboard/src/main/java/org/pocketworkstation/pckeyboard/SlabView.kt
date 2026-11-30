@@ -267,7 +267,8 @@ class SlabView(
 
     /** The key held under a finger on a whole keyboard, and what it sent down. */
     private var holding: Slab.Output.Hold? = null
-    private var touchReleasedOnFocusLoss = false
+    private var holdingPointerId: Int? = null
+    private var suppressFinalTap = false
 
     private val repeat = object : Runnable {
         override fun run() {
@@ -287,19 +288,27 @@ class SlabView(
     override fun onTouchEvent(event: MotionEvent): Boolean {
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
-                touchReleasedOnFocusLoss = false
+                suppressFinalTap = false
                 if (!state.extras) return true
                 val (r, c, key) = hitAt(event.x, event.y) ?: return true
                 val held = Slab.held(state, key.action) ?: return true
                 state = state.copy(row = r, col = c)
                 holding = held
+                holdingPointerId = event.getPointerId(event.actionIndex)
                 flash(key)
                 onOutput(Slab.Output.Down(held))
                 if (repeatHeld() && Slab.repeats(key.action)) postDelayed(repeat, REPEAT_AFTER_MS)
             }
+            MotionEvent.ACTION_POINTER_UP -> {
+                val held = holding
+                if (held != null && event.getPointerId(event.actionIndex) == holdingPointerId) {
+                    suppressFinalTap = true
+                    letGo(held)
+                }
+            }
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
-                if (touchReleasedOnFocusLoss) {
-                    touchReleasedOnFocusLoss = false
+                if (suppressFinalTap) {
+                    suppressFinalTap = false
                     return true
                 }
                 val held = holding
@@ -320,6 +329,7 @@ class SlabView(
     private fun letGo(held: Slab.Output.Hold) {
         removeCallbacks(repeat)
         holding = null
+        holdingPointerId = null
         onOutput(Slab.Output.Up(held))
         state = Slab.released(state)
         invalidate()
@@ -328,7 +338,7 @@ class SlabView(
     override fun onWindowFocusChanged(hasWindowFocus: Boolean) {
         super.onWindowFocusChanged(hasWindowFocus)
         if (!hasWindowFocus) holding?.let {
-            touchReleasedOnFocusLoss = true
+            suppressFinalTap = true
             letGo(it)
         }
     }
