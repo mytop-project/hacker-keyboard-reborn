@@ -94,8 +94,13 @@ public class Main extends Activity {
                 : inputSettingsUnavailable ? R.string.main_setup_settings_unavailable
                 : R.string.main_setup_status_enable);
         if (!android.text.TextUtils.equals(status.getText(), message)) status.setText(message);
-        findViewById(R.id.main_setup_btn_set_ime).setEnabled(enabled);
-        findViewById(R.id.main_setup_edit_test).setEnabled(selected);
+        View picker = findViewById(R.id.main_setup_btn_set_ime);
+        View testField = findViewById(R.id.main_setup_edit_test);
+        picker.setEnabled(enabled);
+        if (!selected && !testField.isInTouchMode() && testField.hasFocus()) {
+            (enabled ? picker : findViewById(R.id.main_setup_btn_configure_imes)).requestFocus();
+        }
+        testField.setEnabled(selected);
     }
 
     @Override
@@ -151,7 +156,14 @@ public class Main extends Activity {
 
             @Override
             public void onTextChanged(CharSequence text, int start, int before, int count) {
-                clearTest.setEnabled(text.length() > 0);
+                boolean hasText = text.length() > 0;
+                if (!hasText && !clearTest.isInTouchMode() && clearTest.hasFocus()) {
+                    View picker = findViewById(R.id.main_setup_btn_set_ime);
+                    View target = testField.isEnabled() ? testField
+                            : picker.isEnabled() ? picker : findViewById(R.id.main_setup_btn_configure_imes);
+                    target.requestFocus();
+                }
+                clearTest.setEnabled(hasText);
             }
 
             @Override
