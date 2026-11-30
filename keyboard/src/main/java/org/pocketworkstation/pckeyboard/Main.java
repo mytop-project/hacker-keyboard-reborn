@@ -21,7 +21,10 @@ import android.content.ActivityNotFoundException;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.database.ContentObserver;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.provider.Settings;
 import android.text.Html;
 import android.text.Spanned;
@@ -34,10 +37,27 @@ import android.widget.TextView;
 import android.widget.TextView.BufferType;
 
 public class Main extends Activity {
+    private final ContentObserver inputMethodObserver = new ContentObserver(new Handler(Looper.getMainLooper())) {
+        @Override
+        public void onChange(boolean selfChange) {
+            refreshSetupStatus();
+        }
+    };
+
     @Override
     protected void onResume() {
         super.onResume();
+        getContentResolver().registerContentObserver(
+                Settings.Secure.getUriFor(Settings.Secure.DEFAULT_INPUT_METHOD), false, inputMethodObserver);
+        getContentResolver().registerContentObserver(
+                Settings.Secure.getUriFor(Settings.Secure.ENABLED_INPUT_METHODS), false, inputMethodObserver);
         refreshSetupStatus();
+    }
+
+    @Override
+    protected void onPause() {
+        getContentResolver().unregisterContentObserver(inputMethodObserver);
+        super.onPause();
     }
 
     @Override
@@ -62,8 +82,9 @@ public class Main extends Activity {
         boolean selected = enabled && currentId != null
                 && keyboard.equals(ComponentName.unflattenFromString(currentId));
         TextView status = findViewById(R.id.main_setup_status);
-        status.setText(selected ? R.string.main_setup_status_ready
+        CharSequence message = getText(selected ? R.string.main_setup_status_ready
                 : enabled ? R.string.main_setup_status_choose : R.string.main_setup_status_enable);
+        if (!android.text.TextUtils.equals(status.getText(), message)) status.setText(message);
         findViewById(R.id.main_setup_btn_set_ime).setEnabled(enabled);
     }
 
