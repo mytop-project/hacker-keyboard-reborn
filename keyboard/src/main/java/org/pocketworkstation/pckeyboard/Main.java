@@ -97,7 +97,7 @@ public class Main extends Activity {
                 : R.string.main_setup_status_enable);
         if (!android.text.TextUtils.equals(status.getText(), message)) status.setText(message);
         View picker = findViewById(R.id.main_setup_btn_set_ime);
-        View testField = findViewById(R.id.main_setup_edit_test);
+        TextView testField = findViewById(R.id.main_setup_edit_test);
         if (!enabled && !picker.isInTouchMode() && picker.hasFocus()) {
             findViewById(R.id.main_setup_btn_configure_imes).requestFocus();
         }
@@ -106,6 +106,7 @@ public class Main extends Activity {
             (enabled ? picker : findViewById(R.id.main_setup_btn_configure_imes)).requestFocus();
         }
         testField.setEnabled(selected);
+        if (!selected && testField.length() > 0) testField.setText("");
     }
 
     @Override
