@@ -224,6 +224,8 @@ public class LanguageSwitcher {
     }
 
     public void persist() {
+        // The device language is a fallback, not a selection from the enabled list.
+        if (getLocaleCount() == 0) return;
         SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(mIme);
         Editor editor = sp.edit();
         editor.putString(LatinIME.PREF_INPUT_LANGUAGE, getInputLanguage());
