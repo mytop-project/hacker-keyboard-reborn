@@ -127,6 +127,11 @@ public class Main extends Activity {
                 } catch (ActivityNotFoundException | SecurityException error) {
                     inputSettingsUnavailable = true;
                     refreshSetupStatus();
+                    try {
+                        startActivity(new Intent(Settings.ACTION_SETTINGS));
+                    } catch (ActivityNotFoundException | SecurityException ignored) {
+                        // The setup status still explains how to enable the keyboard.
+                    }
                 }
             }
         });
