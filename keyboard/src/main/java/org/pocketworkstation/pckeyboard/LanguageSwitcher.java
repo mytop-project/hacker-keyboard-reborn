@@ -63,6 +63,8 @@ public class LanguageSwitcher {
         String currentLanguage   = sp.getString(LatinIME.PREF_INPUT_LANGUAGE, null);
         if (selectedLanguages == null || selectedLanguages.length() < 1) {
             loadDefaults();
+            mSelectedLanguages = null;
+            mSelectedLanguageArray = null;
             if (mLocales.length == 0) {
                 return false;
             }
