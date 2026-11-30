@@ -39,6 +39,8 @@ import android.widget.TextView;
 import android.widget.TextView.BufferType;
 
 public class Main extends Activity {
+    private static final String STATE_SETTINGS_UNAVAILABLE = "inputSettingsUnavailable";
+    private static final String STATE_PICKER_UNAVAILABLE = "inputPickerUnavailable";
     private boolean inputSettingsUnavailable;
     private boolean inputPickerUnavailable;
     private final ContentObserver inputMethodObserver = new ContentObserver(new Handler(Looper.getMainLooper())) {
@@ -107,8 +109,19 @@ public class Main extends Activity {
     }
 
     @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putBoolean(STATE_SETTINGS_UNAVAILABLE, inputSettingsUnavailable);
+        outState.putBoolean(STATE_PICKER_UNAVAILABLE, inputPickerUnavailable);
+    }
+
+    @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        if (savedInstanceState != null) {
+            inputSettingsUnavailable = savedInstanceState.getBoolean(STATE_SETTINGS_UNAVAILABLE);
+            inputPickerUnavailable = savedInstanceState.getBoolean(STATE_PICKER_UNAVAILABLE);
+        }
         setContentView(R.layout.main);
         String html = getString(R.string.main_body);
         html += "<p><i>Version: " + getString(R.string.auto_version) + "</i></p>";
