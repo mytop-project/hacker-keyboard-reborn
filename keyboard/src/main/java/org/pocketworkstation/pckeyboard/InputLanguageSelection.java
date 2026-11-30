@@ -23,6 +23,8 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 import android.content.SharedPreferences;
 import android.content.SharedPreferences.Editor;
@@ -38,6 +40,7 @@ import android.text.TextUtils;
 import android.util.Log;
 
 public class InputLanguageSelection extends PreferenceActivity {
+    private final ExecutorService dictionaryChecks = Executors.newSingleThreadExecutor();
     private static final String TAG = "PCKeyboardILS";
     private ArrayList<Loc> mAvailableLanguages = new ArrayList<Loc>();
     // droidtop: a language listed here is offered once an engine registered in InputEngines types it
@@ -205,9 +208,6 @@ public class InputLanguageSelection extends PreferenceActivity {
             List<String> summaries = new ArrayList<String>(3);
             if (has5Row) summaries.add("5-row");           
             if (has4Row) summaries.add("4-row");           
-            if (hasDictionary(locale)) {
-            	summaries.add(getResources().getString(R.string.has_dictionary));
-            }
             if (!summaries.isEmpty()) {
             	StringBuilder summary = new StringBuilder();
             	for (int j = 0; j < summaries.size(); ++j) {
@@ -217,7 +217,26 @@ public class InputLanguageSelection extends PreferenceActivity {
             	pref.setSummary(summary.toString());
             }
             parent.addPreference(pref);
+            dictionaryChecks.execute(() -> {
+                try {
+                    if (!hasDictionary(locale)) return;
+                    runOnUiThread(() -> {
+                        if (isDestroyed() || isFinishing()) return;
+                        String available = getString(R.string.has_dictionary);
+                        CharSequence summary = pref.getSummary();
+                        pref.setSummary(TextUtils.isEmpty(summary) ? available : summary + ", " + available);
+                    });
+                } catch (RuntimeException error) {
+                    Log.w(TAG, "Could not check dictionary for " + fivecode, error);
+                }
+            });
         }
+    }
+
+    @Override
+    protected void onDestroy() {
+        dictionaryChecks.shutdownNow();
+        super.onDestroy();
     }
 
     private boolean hasDictionary(Locale locale) {
