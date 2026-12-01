@@ -100,6 +100,7 @@ public class Main extends Activity {
         View enable = findViewById(R.id.main_setup_btn_configure_imes);
         TextView testField = findViewById(R.id.main_setup_edit_test);
         boolean pickerJustEnabled = enabled && !picker.isEnabled();
+        boolean practiceJustEnabled = selected && !testField.isEnabled();
         if (!enabled && !picker.isInTouchMode() && picker.hasFocus()) {
             enable.requestFocus();
         }
@@ -111,6 +112,9 @@ public class Main extends Activity {
             (enabled ? picker : enable).requestFocus();
         }
         testField.setEnabled(selected);
+        if (practiceJustEnabled && !picker.isInTouchMode() && picker.hasFocus()) {
+            testField.requestFocus();
+        }
         if (!selected && testField.length() > 0) testField.setText("");
         updateSetupFocusOrder();
     }
