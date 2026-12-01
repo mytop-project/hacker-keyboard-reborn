@@ -22,6 +22,11 @@ commit="$(git -C "$src" rev-parse --verify "${2:-origin/develop}^{commit}")"
 # The copy is exactly droidtop's tracked files at that commit: build outputs and
 # anything untracked stay behind.
 dest="$here/keyboard"
+local_changes="$(git -C "$here" status --porcelain --untracked-files=all -- keyboard)"
+if [ -n "$local_changes" ]; then
+    echo 'Save or commit local keyboard changes before syncing the mirror.' >&2
+    exit 1
+fi
 stage="$(mktemp -d)"
 trap 'rm -r -- "$stage"' EXIT
 git -C "$src" archive "$commit" input-keyboard | tar -x -C "$stage"
