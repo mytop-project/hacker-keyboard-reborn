@@ -97,13 +97,18 @@ public class Main extends Activity {
                 : R.string.main_setup_status_enable);
         if (!android.text.TextUtils.equals(status.getText(), message)) status.setText(message);
         View picker = findViewById(R.id.main_setup_btn_set_ime);
+        View enable = findViewById(R.id.main_setup_btn_configure_imes);
         TextView testField = findViewById(R.id.main_setup_edit_test);
+        boolean pickerJustEnabled = enabled && !picker.isEnabled();
         if (!enabled && !picker.isInTouchMode() && picker.hasFocus()) {
-            findViewById(R.id.main_setup_btn_configure_imes).requestFocus();
+            enable.requestFocus();
         }
         picker.setEnabled(enabled);
+        if (pickerJustEnabled && !selected && !enable.isInTouchMode() && enable.hasFocus()) {
+            picker.requestFocus();
+        }
         if (!selected && !testField.isInTouchMode() && testField.hasFocus()) {
-            (enabled ? picker : findViewById(R.id.main_setup_btn_configure_imes)).requestFocus();
+            (enabled ? picker : enable).requestFocus();
         }
         testField.setEnabled(selected);
         if (!selected && testField.length() > 0) testField.setText("");
