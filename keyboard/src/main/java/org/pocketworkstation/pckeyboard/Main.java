@@ -107,6 +107,22 @@ public class Main extends Activity {
         }
         testField.setEnabled(selected);
         if (!selected && testField.length() > 0) testField.setText("");
+        updateSetupFocusOrder();
+    }
+
+    private void updateSetupFocusOrder() {
+        View enable = findViewById(R.id.main_setup_btn_configure_imes);
+        View picker = findViewById(R.id.main_setup_btn_set_ime);
+        View sample = findViewById(R.id.main_setup_edit_test);
+        View clear = findViewById(R.id.main_setup_btn_clear_test);
+        View languages = findViewById(R.id.main_setup_btn_input_lang);
+        View previous = enable;
+        for (View next : new View[] {picker, sample, clear, languages}) {
+            if (!next.isEnabled()) continue;
+            previous.setNextFocusDownId(next.getId());
+            next.setNextFocusUpId(previous.getId());
+            previous = next;
+        }
     }
 
     @Override
@@ -187,6 +203,7 @@ public class Main extends Activity {
                     target.requestFocus();
                 }
                 clearTest.setEnabled(hasText);
+                updateSetupFocusOrder();
             }
 
             @Override
