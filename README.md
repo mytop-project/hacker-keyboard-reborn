@@ -16,7 +16,8 @@ keyboard and two ways to get it:
   of droidtop's module at the droidtop commit named in `keyboard/UPSTREAM`.
 
 `keyboard/` is never edited here. A change to the keyboard goes to droidtop first, then
-`scripts/sync-keyboard.sh /path/to/droidtop` brings it here (by default from droidtop's `origin/main`).
+`scripts/sync-keyboard.sh /path/to/droidtop` brings it here from the checkout's
+`origin/develop`. Pass a commit as the second argument to sync a specific revision.
 
 ## Build
 

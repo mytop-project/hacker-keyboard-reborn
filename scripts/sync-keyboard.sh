@@ -9,7 +9,7 @@
 #
 #   scripts/sync-keyboard.sh /path/to/a/droidtop/checkout [commit]
 #
-# The commit defaults to the checkout's origin/main, droidtop's mainline.
+# The commit defaults to the checkout's origin/develop, where shared changes land first.
 set -eu
 
 src="${1:?usage: $0 /path/to/droidtop}"
@@ -17,7 +17,7 @@ here="$(cd "$(dirname "$0")/.." && pwd)"
 module="$src/input-keyboard"
 
 [ -f "$module/build.gradle.kts" ] || { echo "$module is not droidtop's keyboard module" >&2; exit 1; }
-commit="$(git -C "$src" rev-parse --verify "${2:-origin/main}^{commit}")"
+commit="$(git -C "$src" rev-parse --verify "${2:-origin/develop}^{commit}")"
 
 # The copy is exactly droidtop's tracked files at that commit: build outputs and
 # anything untracked stay behind.
